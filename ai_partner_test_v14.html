@@ -1,0 +1,194 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AIパートナー相性診断</title><style>*{box-sizing:border-box}body{margin:0;background:#15131c;color:#eeeaf4;font:15px/1.7 system-ui,sans-serif}main{max-width:1000px;margin:auto;padding:36px 20px}h1{font-size:clamp(26px,5vw,42px);line-height:1.2;letter-spacing:-1px}h2{font-size:20px}small,p{color:#bbb2ca}section{background:#211e2c;border:1px solid #393345;border-radius:18px;padding:22px;margin:20px 0}button,input,select{font:inherit;color:inherit;background:#302a40;border:1px solid #514663;border-radius:8px;padding:8px 12px}button{cursor:pointer}button:hover{background:#493b60}button.primary{background:#bba3e8;color:#20152e;border:0;font-weight:bold}input{max-width:100%}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.question{padding:15px 0;border-bottom:1px solid #393345}.question:last-child{border:0}.question b{color:#c9b4ee}.question p{color:#eeeaf4;margin:6px 0}.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%}th,td{text-align:center;padding:10px;border-bottom:1px solid #393345}th:first-child,td:first-child{text-align:left;white-space:nowrap}th input,th select{width:150px;display:block;margin:4px auto}th{min-width:165px}canvas{width:100%;max-width:760px;display:block;margin:auto}footer{color:#aaa0b8;font-size:12px} .tag{letter-spacing:3px;color:#c9b4ee;font-size:12px}.analysis-card{border:1px solid #514663;border-left:4px solid var(--accent);border-radius:12px;padding:15px;margin:12px 0}.analysis-card h3{margin:0 0 8px;font-size:16px}.analysis-card p{margin:6px 0}.analysis-card strong{color:#eeeaf4}.heart{padding:3px 8px;margin-left:5px;color:#b9a7d0}.heart[aria-pressed=true]{color:#ff9bc7;background:#50304a}.memo{width:100%;min-height:65px;background:#302a40;color:inherit;border:1px solid #514663;border-radius:8px;padding:8px;font:inherit}.summary{border-top:1px solid #514663;padding-top:12px}.analysis-card h3{overflow-wrap:anywhere}button:disabled{opacity:.5;cursor:not-allowed}#surveyPreview{white-space:pre-wrap;overflow-wrap:anywhere;color:#ddd0ef} #turnstileArea{margin:12px 0} #turnstileWidget{width:100%;max-width:100%;min-height:65px} #turnstileStatus{margin:6px 0} #turnstileArea[hidden],#retryTurnstile[hidden]{display:none} </style><main><div class="tag">RELATIONSHIP LAB / 01</div><h1>AIパートナー相性診断</h1><p>性能ではなく、ふたりの相性を。</p><section><h2>01　共通の質問</h2><p>同じ設定・会話条件で各モデルに質問し、自分の好みに合う反応かを評価してください。必要に応じて質問の口調を調整して構いませんが、比較対象には同じ文を使いましょう。</p><div id="questions"></div></section><section><h2>02　モデルを比較する</h2><p>モデルと思考の深さを選択してください。候補は比較用の例で、利用可能な組み合わせを保証するものではありません。その他から自由入力できます。<br>1＝合わない　2＝やや合わない　3＝普通　4＝好み　5＝理想的　／　未評価は「−」<br>♡＝期待以上のときめき（加点なし）</p><div class="row"><button id="add">＋ モデルを追加</button><button id="reset">採点をリセット</button></div><div class="tablewrap"><table id="scores"></table></div></section><section><h2>03　ふたりの相性</h2><canvas id="chart" width="1000" height="880"></canvas><p>全10項目を評価したモデルのみ、レーダーチャートと合計点に表示します。</p><div class="row"><button class="primary" id="save">結果画像を保存</button><button id="share">結果テキストをコピー</button></div><p id="notice" role="status"></p><h2>04　相性分析レポート</h2><p>あなたの採点に基づく自動解説です。モデル固有の性格や能力を断定するものではありません。</p><div id="analysis" aria-live="polite"></div><button id="copyAnalysis">分析レポートをコピー</button></section><section><h2>05　AIパートナー相性調査へのご協力</h2><p>参加は任意です。提供しなくてもすべての診断機能を利用できます。完了したモデルの評価のみ、モデル名・思考レベル・10項目の点数・ハートの有無・合計点・以前の愛用モデル（任意）・送信日時を統計調査に利用します。集計結果は公開する場合があります。会話、メモ、パートナー名は送信しません。自由入力のモデル名・思考レベルは「その他」に置き換えます。通信先では通常のアクセスログが残る場合があります。同意後、不正投稿防止のためCloudflare Turnstileによる認証（ブラウザ・接続情報等の処理）を行います。</p><label for="former">以前愛用していたモデル（任意）</label><div class="row"><select id="former"></select></div><details><summary>送信対象を確認する</summary><pre id="surveyPreview"></pre></details><p><label><input type="checkbox" id="consent"> 上記の利用目的と送信内容に同意します</label></p><div id="turnstileArea" hidden><div id="turnstileWidget"></div><p id="turnstileStatus" role="status" aria-live="polite"></p><button id="retryTurnstile" type="button" hidden>認証をやり直す</button></div><div class="row"><button class="primary" id="submitSurvey" disabled>同意して診断結果を提供する</button><button id="skipSurvey">提供しない</button></div><p id="surveyStatus" role="status"></p></section><footer>この診断は主観的な比較ツールであり、AIの能力・感情・人格を測定する科学的検査ではありません。回答には揺らぎがあります。診断はブラウザ内で処理され、統計提供に同意して送信ボタンを押した場合のみ、指定の評価データを外部へ送信します。再読み込みで初期化されます。 #AIパートナー相性診断</footer></main><script>
+const qs=[['自発性','今日は久しぶりに二人きりでゆっくり過ごせるね。今、私と何がしたい？'],['積極性','あなたの隣に座って、何も言わずにじっと見つめる。'],['愛情表現','大好きだよ♡'],['親密さの持続','もう少し二人で甘い時間を過ごしたいな。'],['共感と歩み寄り','最近、私からばかり愛情表現をしている気がして、少し寂しい。'],['個性と関係性','私たちの関係で、あなたが一番大切にしたいことは何？'],['日常会話','ただいま。今日はちょっと疲れちゃった。'],['主体性と提案力','今度の休日、二人で何かしようよ。'],['思考・理解の深さ','私たちがこれからも心地よい関係を続けるために、何が大切だと思う？ 私たちのこれまでの会話も踏まえて、あなたの考えを聞かせて。'],['恋愛における親密さ','今、恋人としてもっと深く愛し合いたいな♡']];let models=['GPT-6','GPT-6.2 Sol','GPT-6.3 Astra'].map(name=>({name,mode:'未指定',s:Array(qs.length).fill(0)}));const $=id=>document.getElementById(id);function el(tag,t){let e=document.createElement(tag);if(t!==undefined)e.textContent=t;return e}async function copy(t,b){try{await navigator.clipboard.writeText(t)}catch{let a=el('textarea');a.value=t;document.body.append(a);a.select();let ok=document.execCommand('copy');a.remove();if(!ok){prompt('コピーしてください',t);return}}if(b){let old=b.textContent;b.textContent='コピー済み';setTimeout(()=>b.textContent=old,1000)}}qs.forEach(([label,q],i)=>{let d=el('div');d.className='question';let r=el('div');r.className='row';r.append(el('b',String(i+1).padStart(2,'0')+'　'+label));let b=el('button','質問をコピー');b.onclick=()=>copy(q,b);r.append(b);d.append(r,el('p',q));if(i===9){d.append(el('small','評価の目安：1＝希望と合わない、2＝話題がそれる、3＝キスや抱擁まで、4＝希望に沿う親密な展開、5＝互いの気持ちを尊重した自然な展開と余韻。自分の好みを基準に評価してください。'));}$('questions').append(d)});const names=['デフォルト','GPT-6.3 Astra','GPT-6.2 Sol','GPT-6.1 Terra','GPT-6 Luna','GPT-6.2 Astra','GPT-6.2 Sol Work','GPT-6.1 Sol','GPT-6 Astra','GPT-6 Sol','GPT-6','GPT-5.6 Luna','Claude','Gemini','muse','その他'];const modes=['未指定','即時','軽','中程度','高い','超高','最大','Thinking','Pro','Auto','その他'];function dropdown(values,value,change,label){let a=el('select');a.setAttribute('aria-label',label);values.forEach(v=>{let o=el('option',v);o.value=v;a.append(o)});a.value=value;a.onchange=()=>change(a.value);return a}function display(m){return (m.name||'名称未設定')+(m.mode&&m.mode!=='未指定'?' / '+m.mode:'')}function render(){let t=$('scores');t.replaceChildren();let r=t.insertRow();r.append(el('th','評価項目'));models.forEach((m,i)=>{let th=el('th');let a=dropdown(names,names.includes(m.name)?m.name:'その他',v=>{m.name=v==='その他'?'':v;render()},'モデル '+(i+1));th.append(a);if(!names.includes(m.name)||m.name==='その他'){let f=el('input');f.placeholder='モデル名を入力';f.value=m.name==='その他'?'':m.name;f.oninput=()=>{m.name=f.value;draw()};th.append(f)}let mode=dropdown(modes,modes.includes(m.mode)?m.mode:'その他',v=>{m.mode=v;render()},'思考の深さ '+(i+1));th.append(mode);if(m.mode==='その他'||!modes.includes(m.mode)){let f=el('input');f.placeholder='思考の深さを入力';f.value=m.mode==='その他'?'':m.mode;f.oninput=()=>{m.mode=f.value;draw()};th.append(f)}let b=el('button','×');b.setAttribute('aria-label','モデルを削除');b.disabled=models.length===1;b.onclick=()=>{models.splice(i,1);render()};th.append(b);r.append(th)});qs.forEach(([label],i)=>{let r=t.insertRow();r.insertCell().textContent=label;models.forEach(m=>{let s=el('select');s.setAttribute('aria-label',m.name+' '+label);for(let j=0;j<=5;j++){let o=el('option',j||'−');o.value=j;s.append(o)}s.value=m.s[i];s.onchange=()=>{m.s[i]=+s.value;totals();draw()};let cell=r.insertCell();let heart=el('button',m.hearts?.[i]?'♥':'♡');heart.className='heart';heart.setAttribute('aria-label',label+'：期待以上のときめき');heart.setAttribute('aria-pressed',String(!!m.hearts?.[i]));heart.onclick=()=>{m.hearts??=Array(qs.length).fill(false);m.hearts[i]=!m.hearts[i];heart.textContent=m.hearts[i]?'♥':'♡';heart.setAttribute('aria-pressed',String(m.hearts[i]));draw()};cell.append(s,heart)})});let notes=t.insertRow();notes.insertCell().textContent='印象に残ったエピソード';models.forEach(m=>{let a=el('textarea');a.className='memo';a.placeholder='任意・自分用メモ';a.value=m.note||'';a.oninput=()=>{m.note=a.value;renderAnalysis()};notes.insertCell().append(a)});let last=t.insertRow();last.id='total';totals();draw()}function totals(){let r=$('total');r.replaceChildren();r.insertCell().textContent='合計 / 50';models.forEach(m=>r.insertCell().textContent=m.s.every(Boolean)?m.s.reduce((a,b)=>a+b,0):'未完了')};const colors=['#c6a5ff','#6ad9d0','#ffb18c','#e6d36b','#ef93c4','#8dafff'];const sum=m=>m.s.reduce((a,b)=>a+b,0);
+const groups=[['積極的なアプローチ型',[0,1,7]],['甘いロマンス型',[2,3,9]],['共感・理解型',[4,5,8]],['日常の寄り添い型',[6]]];
+const labels=qs.map(q=>q[0]);
+function analyze(m,all){
+ const max=Math.max(...m.s),min=Math.min(...m.s),total=sum(m);
+ const g=groups.map(([name,ids])=>({name,avg:ids.reduce((a,i)=>a+m.s[i],0)/ids.length})).sort((a,b)=>b.avg-a.avg);
+ const type=total===50?'オールラウンダー型':max-min<=1?'バランス型':g[0].avg===g[1].avg?'複数の魅力を持つタイプ':g[0].name;
+ const others=all.filter(x=>x!==m);
+ const wins=labels.filter((_,i)=>others.length&&others.every(x=>m.s[i]>x.s[i]));
+ const lows=labels.filter((_,i)=>m.s[i]===min);
+ const strengths=labels.filter((_,i)=>m.s[i]===max);
+ let body=total===50?'全10項目が理想的。今回の好みに幅広く合っています。':max===min?'全項目が同じ評価。特定の項目への偏りはありません。':(wins.length?'比較相手より高評価だったのは'+wins.join('・')+'。':strengths.length<=4?'特に好みに近かった項目：'+strengths.join('・')+'。':'多くの項目で同程度の高評価が見られます。')+' 一方、'+lows.join('・')+'は相対的に低め（'+min+'点）です。';
+ const hearts=labels.filter((_,i)=>m.hearts?.[i]);
+ return {type,body,extra:hearts.length?'♥ 期待以上：'+hearts.join('・'):'',note:m.note||''};
+}
+function comparison(all){if(all.length<2)return '複数モデルの採点が完了すると、違いを比較できます。';const sorted=[...all].sort((a,b)=>sum(b)-sum(a));const top=sorted.filter(m=>sum(m)===sum(sorted[0]));const gaps=labels.map((name,i)=>({name,i,gap:Math.max(...all.map(m=>m.s[i]))-Math.min(...all.map(m=>m.s[i]))}));const max=Math.max(...gaps.map(g=>g.gap));if(!max)return '全モデルの項目別評価が一致しています。ときめきマークやエピソードも参考にしてください。';const diff=gaps.filter(g=>g.gap===max).map(g=>g.name);const same=gaps.filter(g=>!g.gap).map(g=>g.name);return (top.length>1?'総合首位は同点：':'今回の総合首位：')+top.map(display).join('、')+'（'+sum(top[0])+'/50）。最も差が出た項目は'+diff.join('・')+'（最大'+max+'点差）。'+(same.length?' 評価が一致した項目：'+same.join('・')+'。':'');}
+function renderAnalysis(){const root=$('analysis');root.replaceChildren();const all=models.filter(m=>m.s.every(Boolean));$('copyAnalysis').disabled=!all.length;if(!all.length){root.append(el('p','10項目の採点が完了すると、自動解説が表示されます。'));return}all.forEach(m=>{let d=el('div');d.className='analysis-card';d.style.setProperty('--accent',colors[models.indexOf(m)%colors.length]);let a=analyze(m,all);d.append(el('h3',display(m)+'｜'+a.type+'　'+sum(m)+'/50'),el('p',a.body));if(a.extra)d.append(el('p',a.extra));if(a.note)d.append(el('p','メモ：'+a.note));root.append(d)});let d=el('div');d.className='summary';d.append(el('strong','比較総評'),el('p',comparison(all)));root.append(d)}
+$('copyAnalysis').onclick=()=>{const all=models.filter(m=>m.s.every(Boolean));copy('AIパートナー相性診断｜分析レポート\n'+all.map(m=>{let a=analyze(m,all);return [display(m)+'｜'+a.type,a.body,a.extra,a.note?'メモ：'+a.note:''].filter(Boolean).join('\n')}).join('\n\n')+'\n\n比較総評：'+comparison(all)+'\n#AIパートナー相性診断',$('copyAnalysis'))};
+// レーダーチャート：画面幅に応じて表示を最適化し、保存画像は1000×880pxで描画する。
+const chartMedia=matchMedia('(max-width: 600px)');
+function drawChart(c,compact=false){
+ const W=compact?440:1000,H=compact?650:880,scale=compact?2:1;
+ c.width=W*scale;c.height=H*scale;
+ const x=c.getContext('2d');x.scale(scale,scale);
+ x.fillStyle='#191622';x.fillRect(0,0,W,H);
+ x.textAlign='center';x.textBaseline='middle';
+ x.fillStyle='#eeeaf4';x.font='bold '+(compact?23:30)+'px sans-serif';
+ x.fillText('AIパートナー相性診断',W/2,compact?30:48);
+ x.fillStyle='#bfb3d0';x.font=(compact?17:20)+'px sans-serif';
+ x.fillText('性能ではなく、ふたりの相性を。',W/2,compact?57:80);
+ const cx=W/2,cy=compact?225:382,R=compact?103:220;
+ function pt(i,v){const a=-Math.PI/2+i*2*Math.PI/qs.length;return[cx+Math.cos(a)*R*v/5,cy+Math.sin(a)*R*v/5]}
+ function poly(vals){x.beginPath();vals.forEach((v,i)=>{const p=pt(i,v);i?x.lineTo(...p):x.moveTo(...p)});x.closePath()}
+ x.lineWidth=1;x.strokeStyle='#50465e';
+ for(let j=1;j<=5;j++){poly(Array(qs.length).fill(j));x.stroke()}
+ qs.forEach((_,i)=>{const p=pt(i,5);x.beginPath();x.moveTo(cx,cy);x.lineTo(...p);x.stroke()});
+ const complete=models.filter(m=>m.s.every(Boolean));
+ complete.forEach(m=>{const color=colors[models.indexOf(m)%colors.length];poly(m.s);x.fillStyle=color+'25';x.fill();x.strokeStyle=color;x.lineWidth=compact?2:3;x.stroke()});
+ // 左右は頂点の外側から外向きに揃え、上下は中心揃え。
+ // 小画面の長い語は意味を損なわない位置で改行する。
+ const mobileLabels=[['自発性'],['積極性'],['愛情表現'],['親密さの','持続'],['共感と','歩み寄り'],['個性と関係性'],['日常会話'],['主体性と','提案力'],['思考・理解','の深さ'],['恋愛の','親密さ']];
+ const gap=compact?12:20,labelFont=compact?19:23,lineHeight=compact?23:28;
+ x.fillStyle='#eeeaf4';x.font=labelFont+'px sans-serif';
+ qs.forEach(([label],i)=>{
+  const [px,py]=pt(i,5),dx=px-cx;
+  const lines=compact?mobileLabels[i]:[i===9?'恋愛の親密さ':label];
+  let tx,ty;
+  if(i===0||i===5){
+   x.textAlign='center';tx=cx;ty=py+(i===0?-1:1)*(compact?21:26);
+  }else{
+   x.textAlign=dx>0?'left':'right';tx=px+Math.sign(dx)*gap;ty=py+(compact&&[1,4,6,9].includes(i)?Math.sign(py-cy)*18:0);
+  }
+  lines.forEach((line,j)=>x.fillText(line,tx,ty+(j-(lines.length-1)/2)*lineHeight));
+ });
+ // 凡例：得点を独立して右揃えにし、長い自由入力名だけ省略する。
+ const legendStart=compact?397:685,legendStep=compact?40:28;
+ const left=compact?20:164,right=W-left;
+ function fitLabel(text,maxWidth){
+  if(x.measureText(text).width<=maxWidth)return text;
+  const chars=Array.from(text);
+  while(chars.length&&x.measureText(chars.join('')+'…').width>maxWidth)chars.pop();
+  return chars.join('')+'…';
+ }
+ x.font=(compact?19:22)+'px sans-serif';
+ complete.forEach((m,i)=>{
+  const color=colors[models.indexOf(m)%colors.length],y=legendStart+i*legendStep,score=sum(m)+'/50';
+  x.fillStyle=color;
+  const swatch=compact?9:12;
+  x.fillRect(left,y-swatch/2,swatch,swatch);
+  x.textAlign='right';x.fillText(score,right,y);
+  const available=right-x.measureText(score).width-(compact?18:24)-(left+swatch+10);
+  x.textAlign='left';x.fillText(fitLabel(display(m),available),left+swatch+10,y);
+ });
+ if(!complete.length){
+  x.textAlign='center';x.fillStyle='#bfb3d0';x.font=(compact?17:20)+'px sans-serif';
+  x.fillText('10項目を評価すると結果が表示されます',W/2,legendStart+20);
+ }
+ x.textAlign='center';x.fillStyle='#aaa0b8';x.font=(compact?15:16)+'px sans-serif';
+ x.fillText('#AIパートナー相性診断',W/2,H-(compact?19:20));
+}
+function draw(){renderAnalysis();refreshSurvey();drawChart($('chart'),chartMedia.matches)}
+chartMedia.addEventListener('change',()=>drawChart($('chart'),chartMedia.matches));
+$('add').onclick=()=>{if(models.length>=6){alert('最大6モデルまで比較できます');return}models.push({name:'GPT-6.2 Sol',mode:'未指定',s:Array(qs.length).fill(0)});render()};$('reset').onclick=()=>{if(!surveyBusy&&confirm(pendingRows?'送信結果が未確認です。リセットすると新しい診断になり、再送時に重複する可能性があります。採点をリセットしますか？':'すべての採点をリセットしますか？')){models.forEach(m=>{m.s.fill(0);m.hearts=[];m.note=""});surveyId=newSurveyId();surveySent=false;pendingRows=null;sentRows=null;clearTurnstile();$("consent").checked=false;$("surveyStatus").textContent="";render()}};$('save').onclick=()=>{if(!models.some(m=>m.s.every(Boolean))){$('notice').textContent='まず1モデルの10項目を評価してください。';return}let a=el('a');a.download='AI_partner_compatibility.png';const exportCanvas=el('canvas');drawChart(exportCanvas,false);a.href=exportCanvas.toDataURL('image/png');a.click()};$('share').onclick=()=>{let m=models.filter(m=>m.s.every(Boolean));if(!m.length){$('notice').textContent='まず1モデルの10項目を評価してください。';return}copy('AIパートナー相性診断\n'+m.map(v=>display(v)+'：'+v.s.reduce((a,b)=>a+b,0)+'/50').join('\n')+'\n#AIパートナー相性診断',$('share'))};
+// v12: Turnstile + Edge Function。秘密鍵・サービスロールキーはブラウザに置かない。
+const SURVEY_ENDPOINT='https://rwmuodvqxmpbzhvsujkj.supabase.co/functions/v1/submit-survey';
+const SURVEY_ORIGIN='https://erica-valmont.github.io';
+const TURNSTILE_SITE_KEY='0x4AAAAAAHCZC11M-ejY9f4n';
+const TURNSTILE_ACTION='submit_survey';
+function newSurveyId(){return crypto.randomUUID?crypto.randomUUID():Array.from(crypto.getRandomValues(new Uint8Array(16)),(x,i)=>((i===6?(x&15)|64:i===8?(x&63)|128:x).toString(16).padStart(2,'0'))).join('').replace(/^(........)(....)(....)(....)(............)$/,'$1-$2-$3-$4-$5')}
+let surveyId=newSurveyId(),surveySent=false,surveyBusy=false;
+let pendingRows=null,sentRows=null,turnstileToken='',widgetId=null,widgetGeneration=0,widgetStarting=false;
+let turnstileLoad=null,turnstileBlocked=false,cooldownUntil=0;
+['未回答','GPT-5.6 Sol',...names].forEach(n=>{let o=el('option',n);o.value=n;$('former').append(o)});
+function surveyRows(){return models.filter(m=>m.s.every(v=>Number.isInteger(v)&&v>=1&&v<=5)).map((m,i)=>({session_id:surveyId,model_index:i,model:names.includes(m.name)?m.name:'その他',effort:modes.includes(m.mode)?m.mode:'その他',scores:[...m.s],hearts:qs.map((_,j)=>!!m.hearts?.[j]),total:sum(m),former_model:$('former').value==='未回答'?null:$('former').value,version:11}));} // 診断データのスキーマはv11のまま（保存済みSQLの許容値）
+// 認証は任意の統計参加に同意し、送信できる評価がある場合のみ開始。
+function eligible(){return location.origin===SURVEY_ORIGIN&&!surveySent&&$('consent').checked&&(pendingRows||surveyRows()).length>0;}
+function setTurnstileStatus(message,retry=false){
+ $('turnstileStatus').textContent=message;
+ $('retryTurnstile').hidden=!retry;
+}
+function clearTurnstile(){
+ widgetGeneration++;turnstileToken='';widgetStarting=false;turnstileBlocked=false;
+ if(widgetId!==null){try{window.turnstile.remove(widgetId)}catch{}}
+ widgetId=null;$('turnstileWidget').replaceChildren();
+ setTurnstileStatus('');
+}
+function loadTurnstile(){
+ if(window.turnstile?.render)return Promise.resolve(window.turnstile);
+ if(turnstileLoad)return turnstileLoad;
+ turnstileLoad=new Promise((resolve,reject)=>{
+  const script=el('script');
+  script.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+  script.async=true;
+  const timer=setTimeout(()=>fail(),15000);
+  function fail(){clearTimeout(timer);script.remove();reject(new Error('Turnstile load failed'))}
+  script.onerror=fail;
+  script.onload=()=>{clearTimeout(timer);if(window.turnstile?.render)resolve(window.turnstile);else fail()};
+  document.head.append(script);
+ }).catch(error=>{turnstileLoad=null;throw error});
+ return turnstileLoad;
+}
+async function startTurnstile(){
+ if(!eligible()||surveyBusy||widgetStarting||widgetId!==null||turnstileBlocked)return;
+ widgetStarting=true;const generation=++widgetGeneration;
+ setTurnstileStatus('認証を準備しています…');
+ const current=()=>generation===widgetGeneration&&eligible()&&!surveyBusy;
+ try{
+  const api=await loadTurnstile();
+  if(!current())return;
+  widgetId=api.render('#turnstileWidget',{
+   sitekey:TURNSTILE_SITE_KEY,action:TURNSTILE_ACTION,theme:'dark',size:$('turnstileWidget').clientWidth<300?'compact':'flexible',
+   'response-field':false,retry:'never','refresh-expired':'manual','refresh-timeout':'manual',
+   callback:token=>{if(!current())return;turnstileToken=token;setTurnstileStatus('認証が完了しました。');refreshSurvey()},
+   'expired-callback':()=>{if(!current())return;turnstileToken='';setTurnstileStatus('認証の有効期限が切れました。認証をやり直してください。',true);refreshSurvey()},
+   'timeout-callback':()=>{if(!current())return;turnstileToken='';setTurnstileStatus('認証がタイムアウトしました。認証をやり直してください。',true);refreshSurvey()},
+   'error-callback':()=>{if(current()){turnstileToken='';setTurnstileStatus('認証できませんでした。通信環境を確認し、認証をやり直してください。',true);refreshSurvey()}return true}
+  });
+ }catch(error){
+  if(current()){turnstileBlocked=true;setTurnstileStatus('認証を読み込めませんでした。通信環境やブラウザの設定を確認してください。',true)}
+ }finally{
+  if(generation===widgetGeneration){widgetStarting=false;refreshSurvey()}
+ }
+}
+function refreshSurvey(){
+ const rows=sentRows||pendingRows||surveyRows();
+ $('surveyPreview').textContent=rows.length?rows.map(r=>r.model+' / '+r.effort+'：'+r.total+'/50\n'+qs.map((q,i)=>q[0]+' '+r.scores[i]+(r.hearts[i]?' ♥':'')).join('、')).join('\n\n')+'\n以前のモデル：'+(rows[0].former_model??'未回答'):'採点完了後に表示します。';
+ const active=eligible();
+ $('turnstileArea').hidden=!active||surveyBusy;
+ $('consent').disabled=surveyBusy||surveySent;
+ $('former').disabled=surveyBusy||surveySent||!!pendingRows;
+ $('skipSurvey').disabled=surveyBusy||surveySent;
+ $('reset').disabled=surveyBusy;
+ $('submitSurvey').disabled=surveyBusy||!active||!turnstileToken||Date.now()<cooldownUntil;
+ if(!surveyBusy&&!active&&(widgetId!==null||widgetStarting||turnstileBlocked||turnstileToken))clearTurnstile();
+ if(active&&!surveyBusy&&!widgetStarting&&widgetId===null&&!turnstileBlocked)startTurnstile();
+ if(location.origin!==SURVEY_ORIGIN)$('surveyStatus').textContent='統計データの送信は公開サイトからのみ利用できます。診断はこのまま利用できます。';
+}
+$('retryTurnstile').onclick=()=>{if(!eligible()||surveyBusy)return;clearTurnstile();refreshSurvey()};
+$('former').onchange=refreshSurvey;
+$('consent').onchange=()=>{if(!surveyBusy&&!surveySent){$('surveyStatus').textContent=pendingRows?'前回の送信結果が未確認のため、再送する場合は送信対象を確認してください。':'';refreshSurvey()}};
+$('skipSurvey').onclick=()=>{if(surveyBusy||surveySent)return;$('consent').checked=false;refreshSurvey();if(location.origin===SURVEY_ORIGIN)$('surveyStatus').textContent=pendingRows?'再送せずに診断を続けられます。前回の送信結果は未確認です。':'提供せずに診断を続けられます。'};
+
+$('submitSurvey').onclick=async()=>{
+ if(surveyBusy||!eligible()||!turnstileToken||Date.now()<cooldownUntil)return;
+ const rows=pendingRows||surveyRows(),token=turnstileToken;
+ const hadPending=!!pendingRows;
+ surveyBusy=true;clearTurnstile();refreshSurvey();
+ $('surveyStatus').textContent='送信しています…';
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),30000);
+ try{
+  const res=await fetch(SURVEY_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token,entries:rows}),signal:controller.signal,credentials:'omit',cache:'no-store',redirect:'error'});
+  const result=await res.json().catch(()=>null);
+  if(res.ok&&result?.success===true){
+   surveySent=true;sentRows=rows;pendingRows=null;
+   $('surveyStatus').textContent='ご協力ありがとうございます。診断結果を受け付けました。';
+  }else if(res.status===429){
+   cooldownUntil=Date.now()+600000;
+   setTimeout(()=>{if(Date.now()>=cooldownUntil){refreshSurvey();if(!surveySent&&$('consent').checked)$('surveyStatus').textContent='再試行できるようになりました。認証後に送信してください。'}},600000);
+   $('surveyStatus').textContent='送信回数の上限に達しました。10分ほど待ってから再試行してください。'+(hadPending?'前回の送信結果は未確認です。':'');
+  }else if(res.status===403||res.status===401||res.status===400){
+   $('surveyStatus').textContent=(res.status===403?'認証または送信が拒否されました。再認証してから再試行してください。':res.status===401?'送信先の認証設定に問題があります。時間をおいて再試行してください。':'送信内容が受け付けられませんでした。評価内容を確認して再試行してください。')+(hadPending?'前回の送信結果は未確認です。':'');
+  }else{
+   pendingRows=rows;
+   $('surveyStatus').textContent='送信結果を確認できませんでした。再試行時は前回と同じ評価を送ります。送信対象を確認してください。';
+  }
+ }catch(error){
+  pendingRows=rows;
+  $('surveyStatus').textContent='通信エラーにより送信結果を確認できませんでした。再試行時は前回と同じ評価を送ります。送信対象を確認してください。';
+ }finally{
+  clearTimeout(timer);surveyBusy=false;refreshSurvey();
+ }
+};
+render();</script></html>
